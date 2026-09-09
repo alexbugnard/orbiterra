@@ -1870,7 +1870,10 @@ export function Map({ trips, waypoints, plannedRoutes, videos, locale, externalH
 
       mapRef.current = map
 
-      map.createPane('transferPane').style.zIndex = '410' // above trip polylines (typically overlayPane ~400), below markerPane (600)
+      // Used only for transfer marker icons (small DOM elements) — the transfer *line* stays in
+      // overlayPane so it shares a canvas hit-test with trip tracks. A canvas-backed pane covers the
+      // whole viewport and swallows clicks for everything below it, so it must never outrank overlayPane.
+      map.createPane('transferPane').style.zIndex = '410'
 
       // Polar circles at 66.5634° N/S — span 3 world copies so they're visible when panning
       const POLAR_LAT = 66.5634
@@ -2063,7 +2066,7 @@ export function Map({ trips, waypoints, plannedRoutes, videos, locale, externalH
           weight: 3,
           opacity: 0.85,
           dashArray: '4, 8',
-          pane: 'transferPane',
+          pane: 'overlayPane',
         }).addTo(map)
 
         const distanceKm = Math.round(haversineM(transfer.from_lat, transfer.from_lng, transfer.to_lat, transfer.to_lng) / 1000)
