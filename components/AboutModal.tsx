@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom'
 import { useTranslations } from 'next-intl'
 import { BikeSetup } from './BikeSetup'
 import { APP_VERSION } from '@/lib/version'
+import { CountryStatsList } from './CountryStatsList'
+import type { CountryStat } from '@/lib/countryStats'
 import type { GalleryItem } from '@/app/api/gallery/route'
 interface AboutModalProps {
   onClose: () => void
@@ -13,7 +15,9 @@ interface AboutModalProps {
 export function AboutModal({ onClose }: AboutModalProps) {
   const t = useTranslations('about')
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([])
-  const [tab, setTab] = useState<'about' | 'gallery' | 'guide' | 'setup' | 'changelog'>('about')
+  const tCountry = useTranslations('countryStats')
+  const [tab, setTab] = useState<'about' | 'gallery' | 'countries' | 'guide' | 'setup' | 'changelog'>('about')
+  const [countryStats, setCountryStats] = useState<CountryStat[] | null>(null)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const lightboxIndexRef = useRef<number | null>(null)
   useEffect(() => { lightboxIndexRef.current = lightboxIndex }, [lightboxIndex])
@@ -25,6 +29,15 @@ export function AboutModal({ onClose }: AboutModalProps) {
       .then((data) => Array.isArray(data) && setGalleryItems(data))
       .catch(() => {})
   }, [])
+
+  // Load per-country stats the first time the tab is opened
+  useEffect(() => {
+    if (tab !== 'countries' || countryStats !== null) return
+    fetch('/api/country-stats')
+      .then((r) => r.json())
+      .then((data) => setCountryStats(Array.isArray(data) ? data : []))
+      .catch(() => setCountryStats([]))
+  }, [tab, countryStats])
 
   // Close on Escape
   useEffect(() => {
@@ -64,7 +77,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
         {/* Header */}
         <div className="flex items-center justify-between px-4 md:px-8 py-4 md:py-5 border-b border-slate-700/50 flex-shrink-0 gap-2">
           <div className="flex items-center gap-0.5 bg-slate-800/60 rounded-xl p-1 min-w-0">
-            {(['about', 'gallery', 'guide', 'setup', 'changelog'] as const).map((t2) => (
+            {(['about', 'gallery', 'countries', 'guide', 'setup', 'changelog'] as const).map((t2) => (
               <button
                 key={t2}
                 onClick={() => setTab(t2)}
@@ -75,7 +88,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
                   border: tab === t2 ? '1px solid rgba(249,115,22,0.3)' : '1px solid transparent',
                 }}
               >
-                {t2 === 'about' ? t('title') : t2 === 'gallery' ? 'Media' : t2 === 'guide' ? t('guideTab') : t2 === 'changelog' ? t('changelogTab') : 'Setup'}
+                {t2 === 'about' ? t('title') : t2 === 'gallery' ? 'Media' : t2 === 'countries' ? tCountry('tab') : t2 === 'guide' ? t('guideTab') : t2 === 'changelog' ? t('changelogTab') : 'Setup'}
               </button>
             ))}
           </div>
@@ -99,6 +112,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
 
               <div className="space-y-0">
                 {([
+                  { version: '1.5.8', peak: null,        label: null,           date: '11 déc. 2026', descKey: 'changelogV158desc'    as const, color: '#f97316', elevation: null        },
                   { version: '1.5.5', peak: null,        label: null,           date: '31 août 2026', descKey: 'changelogV155desc'    as const, color: '#f97316', elevation: null        },
                   { version: '1.5.3', peak: null,        label: null,           date: '6 juil. 2026', descKey: 'changelogV153desc'    as const, color: '#f97316', elevation: null        },
                   { version: '1.3.6', peak: null,        label: 'Pascale push', date: '28 mai 2026',  descKey: 'changelogPascaleDesc' as const, color: '#f97316', elevation: null        },
@@ -152,6 +166,21 @@ export function AboutModal({ onClose }: AboutModalProps) {
                 to   { opacity: 1; transform: translateX(0); }
               }
             `}</style>
+          </div>
+        )}
+
+        {/* Countries tab */}
+        {tab === 'countries' && (
+          <div className="flex-1 overflow-y-auto px-4 md:px-10 py-8">
+            <h3 className="text-lg font-semibold text-white mb-2">{tCountry('title')}</h3>
+            <p className="text-xs text-slate-500 mb-6">{tCountry('note')}</p>
+            {countryStats === null ? (
+              <div className="text-slate-500 text-sm">…</div>
+            ) : countryStats.length === 0 ? (
+              <div className="text-slate-500 text-sm">{tCountry('empty')}</div>
+            ) : (
+              <CountryStatsList stats={countryStats} variant="table" />
+            )}
           </div>
         )}
 
