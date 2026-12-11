@@ -42,6 +42,18 @@
     "daylightShow": "Daylight",
     "daylightHide": "Hide daylight"
   },
+  "countryStats": {
+    "title": "By country",
+    "tab": "Countries",
+    "country": "Country",
+    "dates": "Dates",
+    "rideDays": "riding days",
+    "restDays": "rest days",
+    "current": "Current",
+    "total": "Total",
+    "note": "A ride counts for the country where it starts. Rest days are days without riding between two rides, excluding boat or plane transfers.",
+    "empty": "No data yet."
+  },
   "trip": {
     "backToMap": "Back to map",
     "mGain": "m elevation gain",
@@ -124,7 +136,8 @@
     "changelogV13desc": "Media tab (photo+video gallery with lightbox, /api/gallery endpoint). Vincent's text in About, coffee donation link. New landing page composition, bicycle favicon. Polar circles, sunrise/sunset clock. Bike setup tab (Fairlight + full kit with links). Geo tools: draggable Switzerland true-size overlay, distance measure, timezone layer, animated day/night overlay. Strava comments sync (last 30 days) shown in trip side panel.",
     "changelogPascaleDesc": "StatHunter modal with per-trip stats (speed, elevation, distance). Mobile carousel in About modal. Strava description sync to trip journal. Tent, saddle and lighting in bike setup tab. Lusty sponsor.",
     "changelogV153desc": "Position marker now shows the last recorded GPS point. Rider name editable from admin. Break threshold raised to 30 minutes. Strava video detection.",
-    "changelogV155desc": "Added boat and plane transfers on the map, rendered as great-circle arcs between two points."
+    "changelogV155desc": "Added boat and plane transfers on the map, rendered as great-circle arcs between two points.",
+    "changelogV158desc": "Per-country summary: distance, elevation gain, riding days and rest days. Click the map's \"Countries\" counter or open the Countries tab."
   },
   "bikeSetup": {
     "viewProduct": "View product",

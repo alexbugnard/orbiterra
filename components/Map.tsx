@@ -30,6 +30,8 @@ import { geodesicArc, geodesicPath } from '@/lib/geo'
 import { WeatherLayer } from './WeatherLayer'
 import { SponsorBanner } from './SponsorBanner'
 import { LocalTime } from './LocalTime'
+import { CountryStatsList } from './CountryStatsList'
+import type { CountryStat } from '@/lib/countryStats'
 
 interface Trip {
   id: string
@@ -89,6 +91,7 @@ interface Stats {
   totalKm: number
   totalElevationGain: number
   countries: number
+  countryStats?: CountryStat[]
   progress: { pct: number; kmLeft: number; totalKm: number } | null
   labels: {
     rides: string
@@ -354,6 +357,18 @@ export function Map({ trips, waypoints, plannedRoutes, videos, locale, externalH
   const [routeElevation, setRouteElevation] = useState<[number, number][] | null>(null)
   const [routeElevationLoading, setRouteElevationLoading] = useState(false)
   const routeElevationCache = useRef<Record<string, [number, number][]>>({})
+  const tCountry = useTranslations('countryStats')
+  const [countryPanelOpen, setCountryPanelOpen] = useState(false)
+  const hasCountryStats = (stats?.countryStats?.length ?? 0) > 0
+
+  useEffect(() => {
+    if (!countryPanelOpen) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setCountryPanelOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [countryPanelOpen])
 
   useEffect(() => {
     function handler(e: Event) {
@@ -3213,10 +3228,16 @@ export function Map({ trips, waypoints, plannedRoutes, videos, locale, externalH
                 <div className="text-sm font-bold text-white leading-tight">{stats.totalElevationGain.toLocaleString()}</div>
               </div>
               {stats.countries > 0 && (
-                <div>
-                  <div className="text-[9px] text-slate-500 uppercase leading-tight">{stats.labels.countries}</div>
+                <button
+                  type="button"
+                  disabled={!hasCountryStats}
+                  onClick={() => setCountryPanelOpen((o) => !o)}
+                  className="rounded-md"
+                  style={{ background: countryPanelOpen ? 'rgba(249,115,22,0.15)' : 'transparent' }}
+                >
+                  <div className="text-[9px] text-slate-500 uppercase leading-tight">{stats.labels.countries}{hasCountryStats && ' ▾'}</div>
                   <div className="text-sm font-bold text-white leading-tight">{stats.countries}</div>
-                </div>
+                </button>
               )}
             </div>
             {stats.progress && (
@@ -3251,10 +3272,16 @@ export function Map({ trips, waypoints, plannedRoutes, videos, locale, externalH
             {stats.countries > 0 && (
               <>
                 <div className="w-px h-8 bg-slate-700" />
-                <div>
-                  <div className="text-xs text-slate-500 uppercase tracking-wider">{stats.labels.countries}</div>
+                <button
+                  type="button"
+                  disabled={!hasCountryStats}
+                  onClick={() => setCountryPanelOpen((o) => !o)}
+                  className="text-left rounded-lg px-2 -mx-2 py-0.5 transition-colors enabled:hover:bg-slate-700/50"
+                  style={{ background: countryPanelOpen ? 'rgba(249,115,22,0.15)' : undefined }}
+                >
+                  <div className="text-xs text-slate-500 uppercase tracking-wider">{stats.labels.countries}{hasCountryStats && ' ▾'}</div>
                   <div className="text-lg font-bold text-white">{stats.countries}</div>
-                </div>
+                </button>
               </>
             )}
             {stats.progress && (
@@ -3278,6 +3305,32 @@ export function Map({ trips, waypoints, plannedRoutes, videos, locale, externalH
             )}
           </div>
         )
+      )}
+
+      {/* Per-country summary, opened from the "countries" stat */}
+      {stats?.countryStats && countryPanelOpen && !(isMobile && selectedTripIndex !== null) && (
+        <div className="absolute inset-0 z-[1001]" onClick={() => setCountryPanelOpen(false)}>
+          <div
+            className={`absolute flex flex-col rounded-xl overflow-hidden ${isMobile ? 'bottom-28 left-2 right-2 max-h-[55vh]' : 'bottom-28 left-4 w-96 max-h-[60vh]'}`}
+            style={{ background: 'rgba(15,23,42,0.95)', backdropFilter: 'blur(8px)', border: '1px solid rgba(51,65,85,0.8)', boxShadow: '0 16px 40px rgba(0,0,0,0.5)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-3 py-2 border-b border-slate-700/50 flex-shrink-0">
+              <div className="text-xs text-slate-400 uppercase tracking-wider">{tCountry('title')}</div>
+              <button
+                type="button"
+                onClick={() => setCountryPanelOpen(false)}
+                className="text-slate-400 hover:text-white text-lg leading-none px-1"
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div className="overflow-y-auto p-2">
+              <CountryStatsList stats={stats.countryStats} variant="cards" />
+            </div>
+          </div>
+        </div>
       )}
 
       <SponsorBanner

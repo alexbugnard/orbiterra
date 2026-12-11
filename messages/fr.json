@@ -42,6 +42,18 @@
     "daylightShow": "Lumière du jour",
     "daylightHide": "Masquer le jour/nuit"
   },
+  "countryStats": {
+    "title": "Par pays",
+    "tab": "Pays",
+    "country": "Pays",
+    "dates": "Dates",
+    "rideDays": "jours vélo",
+    "restDays": "jours pause",
+    "current": "En cours",
+    "total": "Total",
+    "note": "Une étape compte pour son pays de départ. Les jours de pause sont ceux sans vélo entre deux étapes, hors transferts en bateau ou en avion.",
+    "empty": "Aucune donnée pour l'instant."
+  },
   "trip": {
     "backToMap": "Retour à la carte",
     "mGain": "m dénivelé+",
@@ -124,7 +136,8 @@
     "changelogV13desc": "Onglet Medias (galerie photos+videos avec lightbox, API /api/gallery). Texte de Vincent dans About, lien dons cafe. Nouvelle page daccueil, favicon velo. Cercles polaires, horloge lever/coucher du soleil. Onglet Setup velo (Fairlight + equipement complet avec liens). Outils geo : Suisse vraie taille (draggable), mesure de distance, couche fuseau horaire, superposition jour/nuit anime. Sync commentaires Strava (30 derniers jours) affiches dans le panneau lateral.",
     "changelogPascaleDesc": "Modal StatHunter avec stats par etape (vitesse, denivele, distance). Carrousel mobile dans lAbout. Sync description Strava vers le journal des etapes. Tente, selle et eclairage dans longlet Setup. Sponsor Lusty.",
     "changelogV153desc": "Marqueur de position sur le dernier point GPS enregistre. Nom du cycliste modifiable depuis ladmin. Seuil des pauses passe a 30 minutes. Detection des videos Strava.",
-    "changelogV155desc": "Ajout des trajets bateau et avion sur la carte, affiches en arc de grand cercle entre deux points."
+    "changelogV155desc": "Ajout des trajets bateau et avion sur la carte, affiches en arc de grand cercle entre deux points.",
+    "changelogV158desc": "Résumé par pays : km, dénivelé, jours vélo et jours pause. Clic sur le compteur « Pays » de la carte ou onglet Pays."
   },
   "bikeSetup": {
     "viewProduct": "Voir le produit",

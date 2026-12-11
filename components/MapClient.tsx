@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
+import type { CountryStat } from '@/lib/countryStats'
 
 function MapLoading() {
   const t = useTranslations('map')
@@ -75,6 +76,7 @@ interface Stats {
   totalKm: number
   totalElevationGain: number
   countries: number
+  countryStats?: CountryStat[]
   progress: { pct: number; kmLeft: number; totalKm: number } | null
   labels: {
     rides: string

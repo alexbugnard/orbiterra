@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { MapClient } from '@/components/MapClient'
 import { SyncTrigger } from '@/components/SyncTrigger'
 import { computeElevationGain } from '@/lib/strava'
+import { computeCountryStats } from '@/lib/countryStats'
 import { fetchChannelVideos } from '@/lib/youtube'
 // @ts-ignore
 import tzlookup from 'tz-lookup'
@@ -226,6 +227,7 @@ export default async function MapPage() {
     totalKm,
     totalElevationGain,
     countries: countries.length,
+    countryStats: computeCountryStats(trips, transfers),
     progress,
     labels: {
       rides: t('rides'),
